@@ -1,0 +1,122 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Loja Exemplo", "version": "1.2.0",
+           "description": "API fictícia da loja usada na demonstração do ARA 757."},
+  "paths": {
+    "/produtos": {
+      "get": {
+        "operationId": "listarProdutos",
+        "summary": "Lista produtos",
+        "tags": ["catalogo"],
+        "parameters": [
+          {"name": "categoria", "in": "query", "required": false,
+           "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {"description": "lista de produtos",
+                  "content": {"application/json": {"schema": {
+                    "type": "array", "items": {"$ref": "#/components/schemas/Produto"}}}}}
+        }
+      }
+    },
+    "/produtos/{id}": {
+      "get": {
+        "operationId": "listarProdutos",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {"description": "um produto",
+                  "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Produto"}}}},
+          "404": {"description": "produto não encontrado"}
+        }
+      }
+    },
+    "/pedidos": {
+      "post": {
+        "operationId": "criarPedido",
+        "summary": "Cria um pedido",
+        "tags": ["pedidos"],
+        "security": [{"bearerAuth": []}],
+        "requestBody": {"required": true, "content": {"application/json": {
+          "schema": {"$ref": "#/components/schemas/NovoPedido"}}}},
+        "responses": {
+          "201": {"description": "pedido criado",
+                  "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pedido"}}}}
+        }
+      }
+    },
+    "/cupons/{codigo}": {
+      "get": {
+        "operationId": "consultarCupom",
+        "summary": "Consulta um cupom de desconto",
+        "responses": {
+          "200": {"description": "o cupom",
+                  "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Cupom"}}}}
+        }
+      }
+    },
+    "/relatorios/vendas": {
+      "get": {
+        "summary": "Resumo de vendas",
+        "parameters": [
+          {"name": "de", "in": "query", "required": true, "schema": {"type": "string", "format": "date"}},
+          {"name": "ate", "in": "query", "required": true, "schema": {"type": "string", "format": "date"}}
+        ],
+        "responses": {
+          "200": {"description": "resumo",
+                  "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ResumoVendas"}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Produto": {
+        "type": "object",
+        "required": ["id", "nome", "preco"],
+        "properties": {
+          "id": {"type": "integer", "example": 7},
+          "nome": {"type": "string", "example": "luminária"},
+          "preco": {"type": "number", "example": 129.9},
+          "estoque": {"type": "integer"},
+          "promocao": {"type": "boolean"}
+        }
+      },
+      "NovoPedido": {
+        "type": "object",
+        "required": ["cliente", "itens"],
+        "properties": {
+          "cliente": {"type": "integer"},
+          "itens": {"type": "array", "items": {"type": "integer"}}
+        }
+      },
+      "Pedido": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "total": {"type": "number"},
+          "status": {"type": "string", "enum": ["confirmado", "separando", "enviado"]},
+          "criadoEm": {"type": "string", "format": "date-time"}
+        }
+      },
+      "ResumoVendas": {
+        "type": "object",
+        "properties": {
+          "total": {"type": "number"},
+          "pedidos": {"type": "integer"}
+        }
+      },
+      "Endereco": {
+        "properties": {
+          "rua": {"type": "string"},
+          "cidade": {"type": "string"}
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {"type": "http", "scheme": "bearer"}
+    }
+  },
+  "tags": [{"name": "catalogo"}, {"name": "pedidos"}]
+}
